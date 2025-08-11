@@ -39,7 +39,7 @@ class PropertyListing(BaseModel):
 class DirectFirecrawlAgent:
     """Agent with direct Firecrawl integration for property search"""
     
-    def __init__(self, firecrawl_api_key: str, google_api_key: str, model_id: str = "gemini-2.0-flash"):
+    def __init__(self, firecrawl_api_key: str, google_api_key: str, model_id: str = "gemini-2.5-flash"):
         self.agent = Agent(
             model=Gemini(id=model_id, api_key=google_api_key),
             markdown=True,
@@ -56,12 +56,12 @@ class DirectFirecrawlAgent:
         state_lower = state.lower() if state else ''
         city_trulia = city.replace(' ', '_')  # Trulia uses underscores for spaces
         search_urls = {
-                "Avito": f"https://www.avito.ma/fr/maroc/immobilier?o=1&q={city_formatted}",
-                "Mubawab": f"https://www.mubawab.ma/fr/sc/immobilier-a-vendre:{city_formatted}",
-                "Sarouty": f"https://www.sarouty.ma/a-vendre/{city_formatted}.html",
-                "Logicimmo": f"https://www.logicimmo.ma/immobilier-vente/{city_formatted}.html"
-}
-
+            "Zillow": f"https://www.zillow.com/homes/for_sale/{city_formatted}-{state_upper}/",
+            "Realtor.com": f"https://www.realtor.com/realestateandhomes-search/{city_formatted}_{state_upper}/pg-1",
+            "Trulia": f"https://www.trulia.com/{state_upper}/{city_trulia}/",
+            "Homes.com": f"https://www.homes.com/homes-for-sale/{city_formatted}-{state_lower}/"
+        }
+        
         # Filter URLs based on selected websites
         urls_to_search = [url for site, url in search_urls.items() if site in selected_websites]
         
@@ -253,7 +253,7 @@ def run_sequential_analysis(city, state, user_criteria, selected_websites, firec
     """Run agents sequentially with manual coordination"""
     
     # Initialize agents
-    llm = Gemini(id="gemini-2.0-flash", api_key=google_api_key)
+    llm = Gemini(id="gemini-2.5-flash", api_key=google_api_key)
     property_search_agent, market_analysis_agent, property_valuation_agent = create_sequential_agents(llm, user_criteria)
     
     # Step 1: Property Search with Direct Firecrawl Integration
@@ -262,7 +262,7 @@ def run_sequential_analysis(city, state, user_criteria, selected_websites, firec
     direct_agent = DirectFirecrawlAgent(
         firecrawl_api_key=firecrawl_api_key,
         google_api_key=google_api_key,
-        model_id="gemini-2.0-flash"
+        model_id="gemini-2.5-flash"
     )
     
     properties_data = direct_agent.find_properties_direct(
@@ -401,7 +401,6 @@ def run_sequential_analysis(city, state, user_criteria, selected_websites, firec
 **Type:** {prop_type}  
 **Bedrooms:** {bedrooms} | **Bathrooms:** {bathrooms}  
 **Square Feet:** {square_feet}  
-
 **Agent Contact:** {agent_contact}  
 
 **Description:** {description}  
